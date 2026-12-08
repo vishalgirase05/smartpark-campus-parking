@@ -4,7 +4,7 @@ SmartPark is a browser-based smart parking simulation for our college campus. It
 
 It is a single HTML file with no server or install. Open `index.html` in any browser to run it.
 
-**Final Year Project, 2025–26 · Vishal Girase**
+
 
 ![SmartPark main screen](screenshots/dashboard.png)
 
