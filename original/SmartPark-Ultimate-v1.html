@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartPark — College Campus</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* === THEME VARIABLES === */
+:root{
+  --navy:#0D3B82;--navy-dark:#042C53;--navy-light:#E6F1FB;
+  --blue:#378ADD;--blue-glow:rgba(55,138,221,0.4);
+  --green:#27500A;--green-mid:#3B6D11;--green-light:#EAF3DE;--green-border:#639922;
+  --red:#A32D2D;--red-light:#FCEBEB;--red-border:#E24B4A;
+  --amber:#633806;--amber-light:#FAEEDA;--amber-border:#BA7517;
+  --purple:#3C3489;--purple-light:#EEEDFE;--purple-border:#534AB7;
+  --pink:#72243E;--pink-light:#FBEAF0;--pink-border:#993556;
+  --gray-bg:#f4f6f9;--gray-border:#dde3ec;--text:#1a1a2e;--muted:#6b7a99;--white:#fff;
+  --card-bg:#fff;--header-bg:#fff;--modal-bg:#fff;--shadow:0 1px 4px rgba(0,0,0,0.06);
+}
+[data-theme="dark"]{
+  --navy:#60a5fa;--navy-dark:#93c5fd;--navy-light:rgba(96,165,250,0.12);
+  --blue:#60a5fa;--blue-glow:rgba(96,165,250,0.4);
+  --green:#4ade80;--green-mid:#4ade80;--green-light:rgba(74,222,128,0.1);--green-border:rgba(74,222,128,0.4);
+  --red:#f87171;--red-light:rgba(248,113,113,0.1);--red-border:rgba(248,113,113,0.4);
+  --amber:#fbbf24;--amber-light:rgba(251,191,36,0.1);--amber-border:rgba(251,191,36,0.35);
+  --purple:#a78bfa;--purple-light:rgba(167,139,250,0.1);--purple-border:rgba(167,139,250,0.35);
+  --pink:#f472b6;--pink-light:rgba(244,114,182,0.1);--pink-border:rgba(244,114,182,0.35);
+  --gray-bg:#0a1628;--gray-border:rgba(255,255,255,0.07);--text:#e2e8f0;--muted:#64748b;--white:#0f1e33;
+  --card-bg:#111e33;--header-bg:#0d1a2e;--modal-bg:#111e33;--shadow:0 1px 12px rgba(0,0,0,0.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;background:var(--gray-bg);color:var(--text);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;transition:background 0.35s,color 0.35s;}
+
+/* === LOADER === */
+#loader{position:fixed;inset:0;z-index:9999;background:#020b18;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;transition:opacity 0.7s ease,visibility 0.7s ease;}
+#loader.hide{opacity:0;visibility:hidden;pointer-events:none;}
+body.loading{overflow:hidden;}
+#particle-canvas{position:absolute;inset:0;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:orbFloat 6s ease-in-out infinite;}
+.orb1{width:400px;height:400px;background:rgba(13,59,130,0.35);top:-100px;left:-100px;}
+.orb2{width:300px;height:300px;background:rgba(55,138,221,0.2);bottom:-80px;right:-80px;animation-delay:-3s;}
+.orb3{width:200px;height:200px;background:rgba(39,80,10,0.2);top:50%;left:60%;animation-delay:-1.5s;}
+@keyframes orbFloat{0%,100%{transform:translate(0,0);}50%{transform:translate(30px,-30px);}}
+.loader-panel{position:relative;z-index:2;background:rgba(255,255,255,0.04);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.08);border-radius:28px;padding:52px 60px;text-align:center;box-shadow:0 0 80px rgba(13,59,130,0.3),inset 0 1px 0 rgba(255,255,255,0.08);animation:panelIn 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards;min-width:320px;}
+@keyframes panelIn{from{opacity:0;transform:scale(0.85) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.loader-icon{width:72px;height:72px;background:linear-gradient(135deg,#0D3B82,#378ADD);border-radius:20px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:34px;font-weight:800;color:#fff;margin:0 auto 22px;animation:iconPulse 2s ease-in-out infinite;}
+@keyframes iconPulse{0%,100%{box-shadow:0 0 40px rgba(55,138,221,0.5);}50%{box-shadow:0 0 70px rgba(55,138,221,0.8),0 0 100px rgba(13,59,130,0.4);}}
+.loader-title{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;background:linear-gradient(90deg,#fff 0%,#93c5fd 50%,#fff 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 2.5s linear infinite,titleIn 0.7s 0.2s ease both;letter-spacing:-0.5px;}
+@keyframes shimmer{to{background-position:200% center;}}
+@keyframes titleIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.loader-sub{font-size:13px;color:rgba(255,255,255,0.45);margin-top:6px;letter-spacing:0.06em;text-transform:uppercase;animation:fadeUp 0.6s 0.5s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.loader-divider{width:60px;height:1px;background:linear-gradient(90deg,transparent,rgba(55,138,221,0.6),transparent);margin:22px auto;animation:fadeUp 0.6s 0.6s ease both;}
+.loader-creator{font-size:14px;color:rgba(255,255,255,0.6);animation:fadeUp 0.6s 0.7s ease both;min-height:20px;}
+.loader-creator span{color:#93c5fd;font-weight:500;}
+.loader-bar-wrap{margin-top:28px;background:rgba(255,255,255,0.07);border-radius:999px;height:4px;overflow:hidden;animation:fadeUp 0.6s 0.8s ease both;}
+.loader-bar{height:100%;width:0%;background:linear-gradient(90deg,#0D3B82,#378ADD,#93c5fd);border-radius:999px;box-shadow:0 0 12px rgba(55,138,221,0.7);transition:width 0.1s linear;}
+.loader-pct{margin-top:10px;font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:0.08em;animation:fadeUp 0.6s 0.9s ease both;}
+.loader-badge{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,0.2);letter-spacing:0.06em;z-index:2;white-space:nowrap;}
+#main-app{opacity:0;transition:opacity 0.6s ease;}
+#main-app.visible{opacity:1;}
+
+/* === DARK MODE TOGGLE === */
+.dm-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--gray-bg);border:1px solid var(--gray-border);border-radius:999px;padding:5px 12px 5px 6px;transition:all 0.35s;user-select:none;}
+.dm-toggle:hover{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow);}
+.dm-track{width:36px;height:20px;background:#dde3ec;border-radius:999px;position:relative;transition:background 0.35s;}
+[data-theme="dark"] .dm-track{background:#1e3a5f;}
+.dm-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.2);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);}
+[data-theme="dark"] .dm-thumb{transform:translateX(16px);background:#60a5fa;box-shadow:0 0 8px rgba(96,165,250,0.6);}
+.dm-icon{font-size:15px;transition:transform 0.4s;}
+.dm-label{font-size:12px;color:var(--muted);font-weight:500;}
+
+/* === HEADER === */
+.header{background:var(--header-bg);border-bottom:1px solid var(--gray-border);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:var(--shadow);flex-wrap:wrap;gap:10px;transition:background 0.35s,border-color 0.35s;}
+.header-left h1{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--navy);letter-spacing:-0.3px;}
+.header-left p{font-size:11px;color:var(--muted);margin-top:1px;}
+.header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.header-stats{display:flex;gap:18px;}
+.hstat{text-align:center;}
+.hstat-num{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);line-height:1;}
+.hstat-num.green{color:var(--green-mid);}
+.hstat-num.red{color:var(--red);}
+.hstat-label{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.05em;}
+/* Search */
+.search-wrap{position:relative;}
+.search-wrap input{padding:8px 30px 8px 36px;border:1px solid var(--gray-border);border-radius:20px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--gray-bg);width:190px;transition:border-color 0.2s,box-shadow 0.2s,width 0.3s,background 0.35s;}
+.search-wrap input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow);width:230px;background:var(--card-bg);}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none;}
+.search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;display:none;line-height:1;padding:2px;}
+.search-clear.show{display:block;}
+.search-result-banner{padding:6px 24px;font-size:12px;display:none;}
+.search-result-banner.show{display:block;}
+
+/* === LEGEND === */
+.legend-bar{display:flex;align-items:center;gap:18px;padding:8px 24px;background:var(--header-bg);border-bottom:1px solid var(--gray-border);flex-wrap:wrap;transition:background 0.35s;}
+.leg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);}
+.ld{width:12px;height:12px;border-radius:3px;display:inline-block;}
+.ld-free{background:var(--green-light);border:1.5px solid var(--green-border);}
+.ld-booked{background:var(--red-light);border:1.5px solid var(--red-border);}
+.leg-hint{font-size:12px;color:var(--muted);margin-left:auto;opacity:0.7;}
+
+/* === MAP === */
+.map-scroll{overflow-x:auto;padding:24px 24px 12px;position:relative;}
+.campus-layout{display:grid;grid-template-columns:38px 22px 260px 22px 38px 90px 100px;grid-template-rows:110px 22px 1fr 22px 80px 80px;gap:0;width:fit-content;min-width:580px;margin:0 auto;}
+.cell-eng{grid-column:3;grid-row:1;background:var(--navy-light);border:2px solid var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;transition:background 0.35s;}
+.cell-road-top{grid-column:3;grid-row:2;background:var(--gray-bg);}
+.cell-road-left{grid-column:2;grid-row:3;background:var(--gray-bg);border-left:1px dashed var(--gray-border);border-right:1px dashed var(--gray-border);}
+.cell-road-right{grid-column:4;grid-row:3;background:var(--gray-bg);border-left:1px dashed var(--gray-border);border-right:1px dashed var(--gray-border);}
+.cell-road-bot{grid-column:3;grid-row:4;background:var(--gray-bg);}
+.cell-ground{grid-column:3;grid-row:3;background:var(--green-light);border:2px solid var(--green-border);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;min-height:520px;padding:20px;transition:background 0.35s;}
+.ground-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--green);}
+.ground-sub{font-size:12px;color:var(--green-mid);}
+.cell-e{grid-column:1;grid-row:1/6;display:flex;flex-direction:column;align-items:center;padding-top:110px;}
+.cell-w{grid-column:5;grid-row:1/5;display:flex;flex-direction:column;align-items:center;padding-top:110px;}
+.cell-g{grid-column:6;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;padding:0 0 0 6px;overflow-y:auto;}
+.cell-hostel{grid-column:7;grid-row:1;background:var(--purple-light);border:2px solid var(--purple-border);border-radius:10px;margin:0 4px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;transition:background 0.35s;}
+.cell-workshop{grid-column:6/8;grid-row:2/5;background:var(--amber-light);border:2px solid var(--amber-border);border-radius:10px;margin:4px 4px 4px 6px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;transition:background 0.35s;}
+.cell-pharmacy{grid-column:6/8;grid-row:5/7;background:var(--pink-light);border:2px solid var(--pink-border);border-radius:10px;margin:4px 4px 4px 6px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;transition:background 0.35s;}
+.b-icon{font-size:16px;}
+.blabel{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;text-align:center;line-height:1.4;text-transform:uppercase;letter-spacing:0.04em;}
+.cell-eng .blabel{color:var(--navy);}
+.cell-hostel .blabel{color:var(--purple);}
+.cell-workshop .blabel{color:var(--amber);}
+.cell-pharmacy .blabel{color:var(--pink);}
+.zone-tag{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;text-align:center;}
+.slots-col{display:flex;flex-direction:column;gap:3px;align-items:center;}
+
+/* === SLOTS === */
+.slot{width:32px;height:20px;border-radius:4px;border:1.5px solid var(--green-border);background:var(--green-light);font-size:7.5px;font-weight:600;color:var(--green);display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;white-space:nowrap;transition:transform 0.12s,box-shadow 0.12s,background 0.3s;font-family:'DM Sans',sans-serif;position:relative;}
+.slot:hover{transform:scale(1.2);z-index:20;position:relative;box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+.slot:active{transform:scale(0.92);}
+.slot.booked{background:var(--red-light);border-color:var(--red-border);color:var(--red);}
+.slot.warning{animation:warningPulse 0.8s ease-in-out infinite;}
+@keyframes warningPulse{0%,100%{box-shadow:0 0 0 2px #f59e0b,0 0 8px rgba(245,158,11,0.5);}50%{box-shadow:0 0 0 4px #f59e0b,0 0 16px rgba(245,158,11,0.8);}}
+.slot.highlight{animation:highlightPulse 1s ease-in-out infinite;z-index:30;}
+@keyframes highlightPulse{0%,100%{box-shadow:0 0 0 2px var(--blue),0 0 10px var(--blue-glow);}50%{box-shadow:0 0 0 4px var(--blue),0 0 20px rgba(55,138,221,0.8);}}
+.slot.nav-dest{animation:navDestPulse 1s ease-in-out infinite;z-index:25;}
+@keyframes navDestPulse{0%,100%{box-shadow:0 0 0 2px #4ade80,0 0 12px rgba(74,222,128,0.6);}50%{box-shadow:0 0 0 5px #4ade80,0 0 24px rgba(74,222,128,0.9);}}
+/* Timer mini badge */
+.slot-timer-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#1e3a5f;border:1px solid #378ADD;border-radius:5px;padding:1px 3px;font-size:6px;color:#93c5fd;white-space:nowrap;pointer-events:none;z-index:30;display:none;}
+[data-theme="light"] .slot-timer-badge{background:#0D3B82;color:#fff;}
+.slot.booked .slot-timer-badge{display:block;}
+.entrance-marker{width:32px;height:28px;background:var(--amber-light);border:1.5px solid var(--amber-border);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:var(--amber);text-align:center;line-height:1.3;cursor:default;}
+
+/* === INFO BAR === */
+.info-bar{margin:0 24px 16px;padding:10px 16px;background:var(--card-bg);border:1px solid var(--gray-border);border-radius:8px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px;min-height:38px;transition:background 0.35s;}
+.info-dot{width:9px;height:9px;border-radius:50%;background:var(--green-mid);flex-shrink:0;}
+.info-dot.booked{background:var(--red);}
+
+/* === TIMER BLOCK (inside modal) === */
+.timer-block{background:linear-gradient(135deg,rgba(13,59,130,0.08),rgba(55,138,221,0.06));border:1px solid var(--blue);border-radius:12px;padding:14px;margin:12px 0;text-align:center;}
+[data-theme="dark"] .timer-block{background:linear-gradient(135deg,rgba(96,165,250,0.1),rgba(147,197,253,0.06));}
+.timer-ring{transform:rotate(-90deg);}
+.timer-ring-bg{fill:none;stroke:var(--gray-border);stroke-width:4;}
+.timer-ring-fill{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke 0.5s;}
+.timer-ring-fill.warning{stroke:#f59e0b;}
+.timer-ring-fill.expired{stroke:var(--red);}
+.timer-ring-wrap{display:flex;justify-content:center;margin-bottom:8px;}
+.timer-digits{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--navy);letter-spacing:0.05em;margin-bottom:4px;}
+[data-theme="dark"] .timer-digits{color:#93c5fd;}
+.timer-digits.warning{color:#f59e0b;animation:warnBlink 0.6s ease-in-out infinite;}
+@keyframes warnBlink{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.timer-digits.expired{color:var(--red);}
+.timer-label-sm{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;}
+.timer-expires{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* === NAVIGATION PANEL === */
+#nav-panel{position:fixed;bottom:24px;right:24px;z-index:300;background:var(--card-bg);border:1px solid var(--gray-border);border-radius:18px;padding:18px 20px;width:280px;box-shadow:0 8px 40px rgba(0,0,0,0.2);transform:translateX(320px);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),background 0.35s;}
+#nav-panel.open{transform:translateX(0);}
+.nav-panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.nav-panel-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--navy);}
+.nav-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px;}
+.nav-close:hover{background:var(--gray-bg);}
+.nav-route-bar{height:6px;background:var(--gray-bg);border-radius:999px;overflow:hidden;margin-bottom:12px;}
+.nav-route-fill{height:100%;width:0%;background:linear-gradient(90deg,#0D3B82,#378ADD,#4ade80);border-radius:999px;box-shadow:0 0 8px var(--blue-glow);}
+.nav-slot-big{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--navy);text-align:center;background:var(--navy-light);border-radius:10px;padding:8px;margin:10px 0;}
+.nav-detail-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid var(--gray-border);color:var(--muted);}
+.nav-detail-row:last-of-type{border-bottom:none;}
+.nav-detail-row strong{color:var(--text);font-weight:500;}
+.btn-nav-end{width:100%;margin-top:10px;padding:9px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:12px;font-weight:600;font-family:'Syne',sans-serif;cursor:pointer;transition:opacity 0.15s;}
+.btn-nav-end:hover{opacity:0.85;}
+#nav-canvas{position:absolute;top:0;left:0;pointer-events:none;z-index:15;}
+/* Turn-by-turn instruction block */
+.nav-instr-wrap{background:var(--gray-bg);border:1px solid var(--gray-border);border-radius:10px;padding:10px 12px;margin:10px 0 8px;}
+.nav-instr-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;}
+.nav-instr-box{font-size:13px;font-weight:500;color:var(--navy);line-height:1.45;min-height:36px;transition:all 0.3s;}
+[data-theme="dark"] .nav-instr-box{color:#93c5fd;}
+.nav-instr-counter{font-size:10px;color:var(--muted);margin-top:5px;}
+.btn-nav-next{margin-top:8px;width:100%;padding:7px;border:1px solid var(--blue);border-radius:7px;background:transparent;color:var(--navy);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.btn-nav-next:hover{background:var(--navy-light);}
+[data-theme="dark"] .btn-nav-next{color:#93c5fd;border-color:#60a5fa;}
+[data-theme="dark"] .btn-nav-next:hover{background:rgba(96,165,250,0.12);}
+
+/* Navigate button */
+.btn-navigate{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--blue);border-radius:20px;background:var(--navy-light);color:var(--navy);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;margin-top:10px;}
+.btn-navigate:hover{background:var(--blue);color:#fff;box-shadow:0 0 12px var(--blue-glow);}
+
+/* === MODALS === */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--modal-bg);border:1px solid var(--gray-border);border-radius:14px;padding:24px;width:100%;max-width:400px;box-shadow:0 8px 40px rgba(0,0,0,0.25);transition:background 0.35s;max-height:90vh;overflow-y:auto;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.modal-header h2{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--navy);}
+.modal-close{background:none;border:none;font-size:16px;color:var(--muted);cursor:pointer;padding:4px 6px;border-radius:6px;line-height:1;}
+.modal-close:hover{background:var(--gray-bg);}
+.slot-badge{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:var(--navy);text-align:center;background:var(--navy-light);border-radius:10px;padding:12px;margin:14px 0;}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.05em;}
+.required{color:var(--red);}
+.form-group input{width:100%;padding:9px 12px;border:1px solid var(--gray-border);border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card-bg);transition:border-color 0.15s,background 0.35s;}
+.form-group input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow);}
+.field-err{font-size:11px;color:var(--red);margin-top:5px;display:none;}
+.dur-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;}
+.dur-pill{padding:6px 14px;border-radius:20px;border:1px solid var(--gray-border);background:var(--card-bg);font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.dur-pill:hover{background:var(--gray-bg);}
+.dur-pill.sel{background:var(--navy-light);border-color:var(--blue);color:var(--navy);}
+.summary-box{background:var(--gray-bg);border-radius:10px;padding:2px 4px;margin-top:14px;transition:background 0.35s;}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-bottom:1px solid var(--gray-border);font-size:13px;color:var(--muted);}
+.sum-row:last-child{border-bottom:none;}
+.sum-row strong{color:var(--text);font-weight:500;}
+.sum-row.total{background:var(--green-light);border-radius:8px;margin:4px;border:none;}
+.sum-row.total span{color:var(--green-mid);font-weight:500;}
+.sum-row.total strong{color:var(--green);font-size:16px;font-family:'Syne',sans-serif;}
+.modal-btns{display:flex;gap:10px;margin-top:16px;}
+.btn-secondary{flex:1;padding:10px;border:1px solid var(--gray-border);border-radius:8px;background:var(--card-bg);font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.15s;}
+.btn-secondary:hover{background:var(--gray-bg);}
+.btn-primary{flex:1;padding:10px;border:none;border-radius:8px;background:var(--navy);font-size:13px;font-weight:600;color:#fff;cursor:pointer;font-family:'Syne',sans-serif;transition:opacity 0.15s,transform 0.1s;}
+.btn-primary:hover{opacity:0.9;}
+.btn-primary:active{transform:scale(0.97);}
+.btn-danger{flex:1;padding:10px;border:none;border-radius:8px;background:var(--red);font-size:13px;font-weight:600;color:#fff;cursor:pointer;font-family:'Syne',sans-serif;}
+.btn-danger:hover{opacity:0.85;}
+/* Receipt */
+.receipt{background:var(--modal-bg);border:1px solid var(--gray-border);border-radius:14px;padding:24px;width:100%;max-width:380px;box-shadow:0 8px 40px rgba(0,0,0,0.25);transition:background 0.35s;max-height:90vh;overflow-y:auto;}
+.receipt-head{text-align:center;padding-bottom:16px;margin-bottom:16px;border-bottom:2px dashed var(--gray-border);}
+.receipt-logo{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--navy);}
+.receipt-college{font-size:12px;color:var(--muted);margin-top:3px;}
+.receipt-tagline{font-size:11px;color:var(--blue);font-weight:500;margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;}
+.receipt-slot{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:var(--navy);text-align:center;background:var(--navy-light);border-radius:10px;padding:14px;margin-bottom:12px;}
+.receipt-status{text-align:center;background:var(--green-light);color:var(--green);font-size:13px;font-weight:600;padding:8px;border-radius:8px;margin-bottom:14px;border:1px solid var(--green-border);}
+.receipt-table{border:1px solid var(--gray-border);border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.rt-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font-size:13px;border-bottom:1px solid var(--gray-border);}
+.rt-row:last-child{border-bottom:none;}
+.rt-row:nth-child(even){background:var(--gray-bg);}
+.rt-row span{color:var(--muted);}
+.rt-row strong{color:var(--text);font-weight:500;max-width:200px;text-align:right;}
+.receipt-total{display:flex;justify-content:space-between;align-items:center;background:var(--green-light);border:1px solid var(--green-border);border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+.receipt-total span{font-size:13px;font-weight:600;color:var(--green-mid);}
+.receipt-total strong{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--green);}
+.receipt-footer{text-align:center;font-size:11px;color:var(--muted);padding:10px 0 4px;border-top:2px dashed var(--gray-border);line-height:1.6;margin-bottom:14px;}
+.receipt-btns{display:flex;gap:10px;}
+.active-booking-box{background:var(--navy-light);border:1px solid var(--blue);border-radius:10px;padding:4px 8px;margin:14px 0;font-size:13px;}
+.ab-row{display:flex;justify-content:space-between;align-items:center;padding:7px 6px;border-bottom:1px solid rgba(55,138,221,0.15);}
+.ab-row:last-child{border-bottom:none;}
+.ab-row span{color:var(--blue);font-weight:500;}
+.ab-row strong{color:var(--navy);font-weight:500;}
+.release-warning{font-size:13px;color:var(--red);background:var(--red-light);border-radius:8px;padding:8px 12px;margin-bottom:4px;}
+
+/* === TOAST === */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e2d45;border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:10px 22px;font-size:13px;color:#fff;white-space:nowrap;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);z-index:600;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,0.3);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* === RESPONSIVE === */
+@media(max-width:600px){
+  .header{padding:10px 14px;}
+  .header-left h1{font-size:17px;}
+  .search-wrap input{width:130px;}
+  .map-scroll{padding:14px 10px 8px;}
+  .modal,.receipt{padding:18px;}
+  .loader-panel{padding:36px 28px;min-width:280px;}
+  .loader-title{font-size:32px;}
+  #nav-panel{width:calc(100vw - 32px);right:16px;bottom:16px;}
+  .dm-label{display:none;}
+}
+</style>
+</head>
+<body class="loading">
+
+<!-- LOADER -->
+<div id="loader">
+  <canvas id="particle-canvas"></canvas>
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  <div class="loader-panel">
+    <div class="loader-icon">P</div>
+    <div class="loader-title">SmartPark</div>
+    <div class="loader-sub">College Campus Parking System</div>
+    <div class="loader-divider"></div>
+    <div class="loader-creator">Created by <span id="type-text"></span><span id="cursor-blink">|</span></div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+    <div class="loader-pct" id="loader-pct">0%</div>
+  </div>
+  <div class="loader-badge">SMARTPARK &nbsp;·&nbsp; FINAL YEAR PROJECT &nbsp;·&nbsp; 2025–26</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app">
+  <div class="header">
+    <div class="header-left">
+      <h1>SmartPark</h1>
+      <p>College Campus Parking &nbsp;·&nbsp; Vishal Girase</p>
+    </div>
+    <div class="header-right">
+      <div class="dm-toggle" onclick="toggleDarkMode()" title="Toggle dark/light mode">
+        <div class="dm-track"><div class="dm-thumb"></div></div>
+        <span class="dm-icon" id="dm-icon">&#127769;</span>
+        <span class="dm-label" id="dm-label">Dark</span>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">&#9906;</span>
+        <input type="text" id="search-input" placeholder="Search name / vehicle..." autocomplete="off" oninput="handleSearch(this.value)"/>
+        <button class="search-clear" id="search-clear" onclick="clearSearch()">&#10005;</button>
+      </div>
+      <div class="header-stats">
+        <div class="hstat"><div class="hstat-num green" id="stat-free">91</div><div class="hstat-label">Free</div></div>
+        <div class="hstat"><div class="hstat-num red" id="stat-booked">0</div><div class="hstat-label">Booked</div></div>
+        <div class="hstat"><div class="hstat-num">91</div><div class="hstat-label">Total</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="search-result-banner" id="search-banner"></div>
+  <div class="legend-bar">
+    <span class="leg"><span class="ld ld-free"></span>Available</span>
+    <span class="leg"><span class="ld ld-booked"></span>Booked</span>
+    <span class="leg"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(245,158,11,0.2);border:1.5px solid #f59e0b;"></span>Expiring soon</span>
+    <span class="leg-hint">Click slot to book &middot; Click booked slot to view</span>
+  </div>
+  <div class="map-scroll">
+    <canvas id="nav-canvas"></canvas>
+    <div class="campus-layout">
+      <div class="cell-eng"><div class="b-icon">&#127979;</div><div class="blabel">Engineering Campus</div></div>
+      <div class="cell-road-top"></div><div class="cell-road-left"></div><div class="cell-road-right"></div><div class="cell-road-bot"></div>
+      <div class="cell-ground"><div class="ground-title">GROUND</div><div class="ground-sub">College Playground</div></div>
+      <div class="cell-e"><div class="zone-tag">E Zone</div><div class="slots-col" id="e-slots"></div></div>
+      <div class="cell-w"><div class="zone-tag">W Zone</div><div class="slots-col" id="w-slots"></div></div>
+      <div class="cell-g"><div class="zone-tag">G Zone</div><div class="slots-col" id="g-slots"></div></div>
+      <div class="cell-hostel"><div class="b-icon">&#127968;</div><div class="blabel">Girls'<br>Hostel</div></div>
+      <div class="cell-workshop"><div class="b-icon">&#128295;</div><div class="blabel">Workshop</div></div>
+      <div class="cell-pharmacy"><div class="b-icon">&#128138;</div><div class="blabel">Pharmacy</div></div>
+    </div>
+  </div>
+  <div class="info-bar"><div class="info-dot" id="info-dot"></div><span id="info-text">Click any green slot to book it</span></div>
+</div>
+
+<!-- NAVIGATION PANEL -->
+<div id="nav-panel">
+  <div class="nav-panel-header">
+    <span class="nav-panel-title">&#129517; Navigation</span>
+    <button class="nav-close" onclick="closeNavPanel()">&#10005;</button>
+  </div>
+  <div class="nav-slot-big" id="nav-slot-label">—</div>
+  <div class="nav-route-bar"><div class="nav-route-fill" id="nav-route-fill"></div></div>
+  <div class="nav-detail-row"><span>Zone</span><strong id="nav-zone">—</strong></div>
+  <div class="nav-detail-row"><span>From</span><strong>Main Entrance (E12/E13)</strong></div>
+  <div class="nav-detail-row"><span>Est. walk</span><strong id="nav-walk-time">—</strong></div>
+  <div class="nav-instr-wrap">
+    <div class="nav-instr-label">&#128205; Turn-by-turn directions</div>
+    <div class="nav-instr-box" id="nav-direction">—</div>
+    <div class="nav-instr-counter" id="nav-instr-counter"></div>
+    <button class="btn-nav-next" onclick="nextNavStep()">Next Step &#8594;</button>
+  </div>
+  <button class="btn-nav-end" onclick="closeNavPanel()">&#10003; End Navigation</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="book-modal">
+  <div class="modal">
+    <div class="modal-header"><h2>Book Parking Slot</h2><button class="modal-close" onclick="closeBookModal()">&#10005;</button></div>
+    <div class="slot-badge" id="bm-slot">E1</div>
+    <div class="form-group">
+      <label>Your full name <span class="required">*</span></label>
+      <input type="text" id="bm-name" placeholder="e.g. Vishal Girase" autocomplete="off"/>
+      <div class="field-err" id="bm-err">Please enter your name</div>
+    </div>
+    <div class="form-group">
+      <label>Vehicle number</label>
+      <input type="text" id="bm-vehicle" placeholder="e.g. MH 15 AB 1234" autocomplete="off"/>
+    </div>
+    <div class="form-group">
+      <label>Select duration</label>
+      <div class="dur-pills" id="dur-pills"></div>
+    </div>
+    <div class="summary-box">
+      <div class="sum-row"><span>Check-in</span><strong id="bm-checkin">--:--</strong></div>
+      <div class="sum-row"><span>Check-out</span><strong id="bm-checkout">--:--</strong></div>
+      <div class="sum-row total"><span>Total fee (&#8377;20/hr)</span><strong id="bm-fee">&#8377;20</strong></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeBookModal()">Cancel</button>
+      <button class="btn-primary" onclick="confirmBooking()">Confirm &amp; Get Receipt</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="receipt-modal">
+  <div class="receipt">
+    <div class="receipt-head">
+      <div class="receipt-logo">SmartPark</div>
+      <div class="receipt-college">College Campus Parking System</div>
+      <div class="receipt-tagline">Parking Receipt &amp; Entry Pass</div>
+    </div>
+    <div class="receipt-slot" id="rc-slot">E1</div>
+    <div class="receipt-status">&#10003;&nbsp; Booking Confirmed</div>
+    <div class="receipt-table">
+      <div class="rt-row"><span>Booking ID</span><strong id="rc-id">--</strong></div>
+      <div class="rt-row"><span>Name</span><strong id="rc-name">--</strong></div>
+      <div class="rt-row"><span>Vehicle No.</span><strong id="rc-vehicle">--</strong></div>
+      <div class="rt-row"><span>Zone</span><strong id="rc-zone">--</strong></div>
+      <div class="rt-row"><span>Check-in</span><strong id="rc-checkin">--</strong></div>
+      <div class="rt-row"><span>Check-out</span><strong id="rc-checkout">--</strong></div>
+      <div class="rt-row"><span>Duration</span><strong id="rc-dur">--</strong></div>
+    </div>
+    <div class="receipt-total"><span>Total Amount Paid</span><strong id="rc-fee">&#8377;0</strong></div>
+    <div class="receipt-footer">Thank you for using SmartPark<br/>Please keep this receipt for exit verification</div>
+    <div class="receipt-btns">
+      <button class="btn-secondary" onclick="closeReceipt()">Close</button>
+      <button class="btn-primary" onclick="closeReceipt()">Done &#10003;</button>
+    </div>
+  </div>
+</div>
+
+<!-- RELEASE MODAL -->
+<div class="modal-overlay" id="release-modal">
+  <div class="modal">
+    <div class="modal-header"><h2>Active Booking &#8212; <span id="rel-slot-title">E1</span></h2><button class="modal-close" onclick="closeReleaseModal()">&#10005;</button></div>
+    <div class="timer-block">
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring" width="80" height="80" viewBox="0 0 80 80">
+          <circle class="timer-ring-bg" cx="40" cy="40" r="34"/>
+          <circle class="timer-ring-fill" id="rel-ring-fill" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"/>
+        </svg>
+      </div>
+      <div class="timer-digits" id="rel-timer-digits">00:00:00</div>
+      <div class="timer-label-sm">Time Remaining</div>
+      <div class="timer-expires" id="rel-timer-expires"></div>
+    </div>
+    <div class="active-booking-box" id="rel-summary"></div>
+    <button class="btn-navigate" onclick="startNavigation(releasingSlot)">&#129517; Navigate to Slot</button>
+    <p class="release-warning" style="margin-top:12px;">Releasing this slot will cancel the booking.</p>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeReleaseModal()">Keep it</button>
+      <button class="btn-danger" onclick="releaseSlot()">Release Slot</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ════════════════ LOADER ════════════════
+(function(){
+  const cv=document.getElementById('particle-canvas'),ctx=cv.getContext('2d');
+  let W,H,pts=[];
+  const resize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};
+  resize();addEventListener('resize',resize);
+  function Pt(){this.x=Math.random()*W;this.y=Math.random()*H;this.r=Math.random()*1.4+0.3;this.vx=(Math.random()-0.5)*0.4;this.vy=(Math.random()-0.5)*0.4;this.o=Math.random()*0.35+0.08;}
+  for(let i=0;i<90;i++)pts.push(new Pt());
+  (function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(147,197,253,'+p.o+')';ctx.fill();});
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<100){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle='rgba(55,138,221,'+(0.06*(1-d/100))+')';ctx.lineWidth=0.5;ctx.stroke();}}
+    requestAnimationFrame(draw);
+  })();
+  const nm='Vishal Girase',tel=document.getElementById('type-text'),cur=document.getElementById('cursor-blink');
+  let ci=0;setInterval(()=>{cur.style.opacity=cur.style.opacity==='0'?'1':'0';},500);
+  setTimeout(()=>{const t=setInterval(()=>{tel.textContent=nm.slice(0,++ci);if(ci>=nm.length)clearInterval(t);},60);},900);
+  const bar=document.getElementById('loader-bar'),pct=document.getElementById('loader-pct');
+  let prog=0,si=0;const steps=[{t:30},{t:65},{t:88},{t:100}];
+  const iv=setInterval(()=>{if(si>=steps.length){clearInterval(iv);return;}prog+=(steps[si].t-prog)*0.06+0.3;if(prog>=steps[si].t){prog=steps[si].t;si++;}bar.style.width=prog+'%';pct.textContent=Math.round(prog)+'%';},40);
+  setTimeout(()=>{const l=document.getElementById('loader'),a=document.getElementById('main-app');l.classList.add('hide');document.body.classList.remove('loading');setTimeout(()=>{l.style.display='none';a.classList.add('visible');},700);},2800);
+})();
+
+// ════════════════ DARK MODE ════════════════
+function toggleDarkMode(){
+  const html=document.documentElement,isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('dm-icon').textContent=isDark?'\u{1F319}':'\u2600\uFE0F';
+  document.getElementById('dm-label').textContent=isDark?'Dark':'Light';
+  localStorage.setItem('smartpark_theme',isDark?'light':'dark');
+}
+(function(){
+  const s=localStorage.getItem('smartpark_theme')||'light';
+  document.documentElement.setAttribute('data-theme',s);
+  document.getElementById('dm-icon').textContent=s==='dark'?'\u2600\uFE0F':'\u{1F319}';
+  document.getElementById('dm-label').textContent=s==='dark'?'Light':'Dark';
+})();
+
+// ════════════════ PARKING CORE ════════════════
+const RATE=20,TOTAL=91,SK='smartpark_bookings';
+const durOpts=[{label:'30 min',hrs:0.5},{label:'1 hr',hrs:1},{label:'2 hrs',hrs:2},{label:'3 hrs',hrs:3},{label:'4 hrs',hrs:4},{label:'6 hrs',hrs:6},{label:'8 hrs',hrs:8},{label:'12 hrs',hrs:12}];
+let bookings={},pendingSlot=null,selDurIdx=1,releasingSlot=null,navRaf=null;
+
+function saveBookings(){const d={};Object.entries(bookings).forEach(([k,v])=>{d[k]={...v,checkIn:v.checkIn.toISOString(),checkOut:v.checkOut.toISOString()};});localStorage.setItem(SK,JSON.stringify(d));}
+function loadBookings(){try{const r=localStorage.getItem(SK);if(!r)return;const d=JSON.parse(r);Object.entries(d).forEach(([k,v])=>{bookings[k]={...v,checkIn:new Date(v.checkIn),checkOut:new Date(v.checkOut)};});}catch(e){bookings={};}}
+
+function fmtTime(d){return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function fmtDate(d){return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+function fmtDT(d){return fmtDate(d)+'  '+fmtTime(d);}
+function genId(){return 'PK'+Date.now().toString().slice(-7);}
+function getZone(id){return id[0]==='E'?'E Zone - Left of Ground':id[0]==='W'?'W Zone - Right of Ground':'G Zone - Near Engineering';}
+function fmtCD(ms){if(ms<=0)return'00:00:00';const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),s=Math.floor((ms%60000)/1000);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function updateStats(){const b=Object.keys(bookings).length;document.getElementById('stat-free').textContent=TOTAL-b;document.getElementById('stat-booked').textContent=b;}
+function setInfoBar(booked,text){document.getElementById('info-dot').className='info-dot'+(booked?' booked':'');document.getElementById('info-text').textContent=text;}
+
+// Global 1-second timer tick
+setInterval(()=>{
+  const now=new Date();
+  Object.entries(bookings).forEach(([id,b])=>{
+    const diff=b.checkOut-now;
+    const badge=document.getElementById('tmb-'+id);
+    const slotEl=document.getElementById('sl-'+id);
+    if(badge)badge.textContent=diff>0?fmtCD(diff):'Expired';
+    if(slotEl){
+      if(diff>0&&diff<300000)slotEl.classList.add('warning');
+      else if(diff>0)slotEl.classList.remove('warning');
+    }
+    if(diff<=0&&bookings[id]){
+      if(slotEl)slotEl.classList.remove('booked','warning','highlight','nav-dest');
+      const aid=id;delete bookings[id];saveBookings();updateStats();
+      setInfoBar(false,'Slot '+aid+' booking expired - now available');
+      showToast('Slot '+aid+' expired and auto-released');
+      if(releasingSlot===aid)closeReleaseModal();
+    }
+    if(releasingSlot===id)updateModalTimer(id,diff);
+  });
+},1000);
+
+function updateModalTimer(id,diff){
+  const digits=document.getElementById('rel-timer-digits');
+  const ring=document.getElementById('rel-ring-fill');
+  const exp=document.getElementById('rel-timer-expires');
+  if(!digits||!ring)return;
+  if(diff<=0){digits.textContent='EXPIRED';digits.className='timer-digits expired';ring.classList.add('expired');ring.style.strokeDashoffset='213.6';if(exp)exp.textContent='This booking has expired';return;}
+  digits.textContent=fmtCD(diff);
+  const b=bookings[id];if(!b)return;
+  const frac=Math.max(0,diff/(b.checkOut-b.checkIn));
+  ring.style.strokeDashoffset=String(213.6*(1-frac));
+  if(diff<300000){digits.className='timer-digits warning';ring.classList.add('warning');if(exp)exp.textContent='Warning: Expiring in less than 5 minutes!';}
+  else{digits.className='timer-digits';ring.classList.remove('warning');if(exp)exp.textContent='Expires at '+fmtTime(b.checkOut);}
+}
+
+function makeSlot(id){
+  const wrap=document.createElement('div');wrap.style.cssText='position:relative;';
+  const el=document.createElement('div');el.className='slot';el.id='sl-'+id;el.textContent=id;
+  el.addEventListener('click',()=>{if(bookings[id])openReleaseModal(id);else openBookModal(id);});
+  const badge=document.createElement('div');badge.className='slot-timer-badge';badge.id='tmb-'+id;
+  wrap.appendChild(el);wrap.appendChild(badge);return wrap;
+}
+function makeEntrance(){const el=document.createElement('div');el.className='entrance-marker';el.innerHTML='&#8595;<br>Entry';return el;}
+function restoreSlotStates(){Object.keys(bookings).forEach(id=>{const el=document.getElementById('sl-'+id);if(el)el.classList.add('booked');});}
+function buildGrid(){
+  const eW=document.getElementById('e-slots');for(let i=1;i<=40;i++){if(i===13)eW.appendChild(makeEntrance());eW.appendChild(makeSlot('E'+i));}
+  const wW=document.getElementById('w-slots');for(let i=1;i<=37;i++)wW.appendChild(makeSlot('W'+i));
+  const gW=document.getElementById('g-slots');for(let i=1;i<=14;i++)gW.appendChild(makeSlot('G'+i));
+}
+
+function openBookModal(id){
+  pendingSlot=id;selDurIdx=1;
+  document.getElementById('bm-slot').textContent=id;
+  document.getElementById('bm-name').value='';document.getElementById('bm-vehicle').value='';
+  document.getElementById('bm-err').style.display='none';
+  buildDurPills();updateBookSummary();
+  document.getElementById('book-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('bm-name').focus(),150);
+}
+function closeBookModal(){document.getElementById('book-modal').classList.remove('open');pendingSlot=null;}
+function buildDurPills(){
+  const w=document.getElementById('dur-pills');w.innerHTML='';
+  durOpts.forEach((d,i)=>{const b=document.createElement('button');b.className='dur-pill'+(i===selDurIdx?' sel':'');b.textContent=d.label;b.onclick=()=>{selDurIdx=i;buildDurPills();updateBookSummary();};w.appendChild(b);});
+}
+function updateBookSummary(){
+  const{hrs}=durOpts[selDurIdx];const ci=new Date();const co=new Date(ci.getTime()+hrs*3600000);
+  document.getElementById('bm-checkin').textContent=fmtTime(ci);document.getElementById('bm-checkout').textContent=fmtTime(co);
+  document.getElementById('bm-fee').textContent='\u20B9'+Math.round(RATE*hrs);
+}
+function confirmBooking(){
+  const name=document.getElementById('bm-name').value.trim();
+  if(!name){document.getElementById('bm-err').style.display='block';document.getElementById('bm-name').focus();return;}
+  document.getElementById('bm-err').style.display='none';
+  const vehicle=document.getElementById('bm-vehicle').value.trim()||'Not provided';
+  const{hrs,label}=durOpts[selDurIdx];
+  const checkIn=new Date(),checkOut=new Date(checkIn.getTime()+hrs*3600000);
+  const fee=Math.round(RATE*hrs),bookingId=genId();
+  bookings[pendingSlot]={slotId:pendingSlot,name,vehicle,hrs,label,checkIn,checkOut,fee,bookingId,zone:getZone(pendingSlot)};
+  saveBookings();
+  const el=document.getElementById('sl-'+pendingSlot);if(el)el.classList.add('booked');
+  updateStats();setInfoBar(true,'Slot '+pendingSlot+' booked for '+name+' - '+label+' - \u20B9'+fee);
+  closeBookModal();showReceipt(pendingSlot);
+}
+function showReceipt(sid){
+  const b=bookings[sid];if(!b)return;
+  document.getElementById('rc-slot').textContent=sid;document.getElementById('rc-id').textContent=b.bookingId;
+  document.getElementById('rc-name').textContent=b.name;document.getElementById('rc-vehicle').textContent=b.vehicle;
+  document.getElementById('rc-zone').textContent=b.zone;document.getElementById('rc-checkin').textContent=fmtDT(b.checkIn);
+  document.getElementById('rc-checkout').textContent=fmtDT(b.checkOut);document.getElementById('rc-dur').textContent=b.label;
+  document.getElementById('rc-fee').textContent='\u20B9'+b.fee;
+  document.getElementById('receipt-modal').classList.add('open');
+}
+function closeReceipt(){document.getElementById('receipt-modal').classList.remove('open');}
+function openReleaseModal(sid){
+  const b=bookings[sid];if(!b)return;
+  releasingSlot=sid;
+  document.getElementById('rel-slot-title').textContent=sid;
+  document.getElementById('rel-summary').innerHTML='<div class="ab-row"><span>Booking ID</span><strong>'+b.bookingId+'</strong></div><div class="ab-row"><span>Name</span><strong>'+b.name+'</strong></div><div class="ab-row"><span>Vehicle</span><strong>'+b.vehicle+'</strong></div><div class="ab-row"><span>Check-in</span><strong>'+fmtTime(b.checkIn)+'</strong></div><div class="ab-row"><span>Check-out</span><strong>'+fmtTime(b.checkOut)+'</strong></div><div class="ab-row"><span>Duration</span><strong>'+b.label+'</strong></div><div class="ab-row"><span>Fee</span><strong>\u20B9'+b.fee+'</strong></div>';
+  const diff=b.checkOut-new Date();updateModalTimer(sid,diff);
+  document.getElementById('release-modal').classList.add('open');
+}
+function closeReleaseModal(){document.getElementById('release-modal').classList.remove('open');releasingSlot=null;}
+function releaseSlot(){
+  if(!releasingSlot)return;
+  const el=document.getElementById('sl-'+releasingSlot);
+  if(el)el.classList.remove('booked','warning','highlight','nav-dest');
+  const id=releasingSlot;delete bookings[id];saveBookings();
+  closeReleaseModal();closeNavPanel();updateStats();setInfoBar(false,'Slot '+id+' released - now available');
+}
+
+// ════════════════ SEARCH ════════════════
+function handleSearch(q){
+  q=q.trim().toLowerCase();
+  const clr=document.getElementById('search-clear'),ban=document.getElementById('search-banner');
+  document.querySelectorAll('.slot.highlight').forEach(el=>el.classList.remove('highlight'));
+  if(!q){clr.classList.remove('show');ban.classList.remove('show');ban.textContent='';return;}
+  clr.classList.add('show');
+  const m=Object.entries(bookings).filter(([id,b])=>b.name.toLowerCase().includes(q)||b.vehicle.toLowerCase().includes(q)||id.toLowerCase().includes(q));
+  if(m.length===0){ban.className='search-result-banner show';ban.style.cssText='display:block;background:#FCEBEB;border-bottom:1px solid #E24B4A;color:#A32D2D;padding:6px 24px;font-size:12px;';ban.textContent='No bookings found for "'+document.getElementById('search-input').value+'"';return;}
+  m.forEach(([id])=>{const el=document.getElementById('sl-'+id);if(el){el.classList.add('highlight');el.scrollIntoView({behavior:'smooth',block:'center'});}});
+  ban.className='search-result-banner show';ban.style.cssText='display:block;background:#E6F1FB;border-bottom:1px solid #B3D0F5;color:#0D3B82;padding:6px 24px;font-size:12px;';
+  ban.textContent='Found '+m.length+' slot(s): '+m.map(([id,b])=>id+' ('+b.name+')').join(', ');
+}
+function clearSearch(){document.getElementById('search-input').value='';handleSearch('');}
+
+// ════════════════════════════════════════════════════════════
+// NAVIGATION SYSTEM v2 — Waypoint Road-Following
+// Roads: Left (E zone) → Top curve → Right (W zone) → Bottom curve
+// Entry gate: between E12 and E13 on the LEFT road
+// ════════════════════════════════════════════════════════════
+
+// Current nav turn-by-turn instructions array
+let navInstructions = [];
+let navInstrIdx = 0;
+
+// Walk time calculation based on number of road segments
+function getWalkTime(id) {
+  const z = id[0], n = parseInt(id.slice(1));
+  if (z === 'E') return Math.ceil(Math.abs(n - 12) * 0.25 + 1) + ' min';
+  if (z === 'W') return Math.ceil(n * 0.3 + 3) + ' min';
+  return Math.ceil(n * 0.4 + 4) + ' min';
+}
+
+// Generate turn-by-turn text instructions
+function buildInstructions(sid) {
+  const z = sid[0], n = parseInt(sid.slice(1));
+  if (z === 'E') {
+    if (n <= 12) return [
+      'Start at Entry Gate (E12/E13)',
+      'Move UP along Left Road',
+      'Count slots to ' + sid,
+      'Arrived at ' + sid + ' ✓'
+    ];
+    return [
+      'Start at Entry Gate (E12/E13)',
+      'Move DOWN along Left Road',
+      'Count slots to ' + sid,
+      'Arrived at ' + sid + ' ✓'
+    ];
+  }
+  if (z === 'W') {
+    const useTop = n <= 18;
+    if (useTop) return [
+      'Start at Entry Gate',
+      'Move UP along Left Road to Top Corner',
+      'Turn RIGHT along Top Road',
+      'Turn RIGHT down Right Road (W Zone)',
+      'Arrived at ' + sid + ' ✓'
+    ];
+    return [
+      'Start at Entry Gate',
+      'Move DOWN along Left Road to Bottom Corner',
+      'Turn RIGHT along Bottom Road',
+      'Turn RIGHT up Right Road (W Zone)',
+      'Arrived at ' + sid + ' ✓'
+    ];
+  }
+  return [
+    'Start at Entry Gate',
+    'Move UP Left Road to Top Corner',
+    'Turn RIGHT along Top Road',
+    'Arrived near ' + sid + ' ✓'
+  ];
+}
+
+// ── CALCULATE WAYPOINTS using real DOM element positions ──
+// Returns array of {x,y} points following the red roads exactly
+function calculateRoute(sid, canvas, scroll) {
+  const layout = document.querySelector('.campus-layout');
+  if (!layout) return [];
+
+  const pr  = scroll.getBoundingClientRect();
+  const sl  = scroll.scrollLeft;
+  const st  = scroll.scrollTop;
+  const ox  = pr.left;
+  const oy  = pr.top;
+
+  // Helper: get canvas coords of any DOM element centre
+  function domXY(el) {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return {
+      x: (r.left - ox + sl) + r.width  / 2,
+      y: (r.top  - oy + st) + r.height / 2
+    };
+  }
+
+  // Entry gate — midpoint between E12 slot and E13 slot wrapper
+  const e12wrap = document.getElementById('sl-E12');
+  const e13wrap = document.getElementById('sl-E13');
+  const entryEl  = e12wrap || e13wrap;
+  if (!entryEl) return [];
+  const entryR  = entryEl.getBoundingClientRect();
+
+  // Entry point = right edge of E12/E13 (the road side)
+  const ENTRY = {
+    x: (entryR.right - ox + sl) + 4,
+    y: (entryR.top  - oy + st) + entryR.height / 2
+  };
+
+  // Ground bounding box (used to derive road corner coords)
+  const groundEl = document.querySelector('.cell-ground');
+  if (!groundEl) return [];
+  const gr = groundEl.getBoundingClientRect();
+
+  // Left road X = entry X (runs along E slots)
+  const LEFT_X  = ENTRY.x;
+  // Right road X = right edge of ground + road gap
+  const RIGHT_X = (gr.right - ox + sl) + 14;
+  // Top road Y = top of ground minus half road gap
+  const TOP_Y   = (gr.top - oy + st) - 11;
+  // Bottom road Y = bottom of ground + half road gap
+  const BOT_Y   = (gr.bottom - oy + st) + 11;
+
+  // Destination slot
+  const destEl = document.getElementById('sl-' + sid);
+  if (!destEl) return [];
+  const dr = destEl.getBoundingClientRect();
+  const DEST = {
+    x: (dr.left - ox + sl) + dr.width  / 2,
+    y: (dr.top  - oy + st) + dr.height / 2
+  };
+
+  const z = sid[0];
+  const n = parseInt(sid.slice(1));
+  let waypoints = [];
+
+  if (z === 'E') {
+    // E slots: travel straight up or down along LEFT road
+    // Entry → slot (same road, just different Y)
+    waypoints = [
+      ENTRY,
+      { x: LEFT_X, y: DEST.y },
+      DEST
+    ];
+
+  } else if (z === 'W') {
+    // W slots: go around the ground via top or bottom road
+    const useTop = n <= 18; // top road is shorter for upper W slots
+    if (useTop) {
+      waypoints = [
+        ENTRY,
+        { x: LEFT_X,  y: TOP_Y  },   // top-left corner
+        { x: RIGHT_X, y: TOP_Y  },   // top-right corner
+        { x: RIGHT_X, y: DEST.y },   // slide down right road to slot level
+        DEST
+      ];
+    } else {
+      waypoints = [
+        ENTRY,
+        { x: LEFT_X,  y: BOT_Y  },   // bottom-left corner
+        { x: RIGHT_X, y: BOT_Y  },   // bottom-right corner
+        { x: RIGHT_X, y: DEST.y },   // slide up right road to slot level
+        DEST
+      ];
+    }
+
+  } else {
+    // G slots: go up to top, then along top road toward G zone
+    waypoints = [
+      ENTRY,
+      { x: LEFT_X,  y: TOP_Y  },
+      { x: DEST.x,  y: TOP_Y  },
+      DEST
+    ];
+  }
+
+  return waypoints;
+}
+
+// ── DRAW ARROWS along a path segment ──
+function drawArrow(ctx, x1, y1, x2, y2, color) {
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const len   = Math.sqrt((x2-x1)**2 + (y2-y1)**2);
+  if (len < 20) return;
+  // Arrow head at midpoint of segment
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const AS = 7; // arrow size
+  ctx.beginPath();
+  ctx.moveTo(mx - Math.cos(angle - 0.4) * AS, my - Math.sin(angle - 0.4) * AS);
+  ctx.lineTo(mx, my);
+  ctx.lineTo(mx - Math.cos(angle + 0.4) * AS, my - Math.sin(angle + 0.4) * AS);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([]);
+  ctx.stroke();
+}
+
+// ── MAIN DRAW FUNCTION — animated moving dot along waypoints ──
+function drawNavRoute(sid) {
+  const canvas = document.getElementById('nav-canvas');
+  const ctx    = canvas.getContext('2d');
+  const scroll = canvas.parentElement;
+  const layout = document.querySelector('.campus-layout');
+  if (!layout) return;
+
+  canvas.width  = scroll.scrollWidth;
+  canvas.height = Math.max(scroll.scrollHeight, 800);
+  canvas.style.position = 'absolute';
+  canvas.style.top  = '0';
+  canvas.style.left = '0';
+
+  const waypoints = calculateRoute(sid, canvas, scroll);
+  if (waypoints.length < 2) return;
+
+  if (navRaf) cancelAnimationFrame(navRaf);
+
+  const dark  = document.documentElement.getAttribute('data-theme') === 'dark';
+  const ROUTE_COLOR  = dark ? 'rgba(96,165,250,0.7)'  : 'rgba(13,59,130,0.65)';
+  const GLOW_COLOR   = dark ? '#60a5fa'                : '#0D3B82';
+  const ARROW_COLOR  = dark ? '#93c5fd'                : '#2563eb';
+  const DOT_COLOR    = dark ? '#60a5fa'                : '#0D3B82';
+
+  // Pre-compute total path length & per-segment lengths
+  const segLens = [];
+  let totalLen = 0;
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const dx = waypoints[i+1].x - waypoints[i].x;
+    const dy = waypoints[i+1].y - waypoints[i].y;
+    const l  = Math.sqrt(dx*dx + dy*dy);
+    segLens.push(l);
+    totalLen += l;
+  }
+
+  let traveled = 0; // how far the dot has traveled (px)
+  const SPEED  = totalLen / 220; // dot completes route in ~220 frames
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // ── Draw full static dashed route ──
+    ctx.beginPath();
+    ctx.moveTo(waypoints[0].x, waypoints[0].y);
+    for (let i = 1; i < waypoints.length; i++) {
+      ctx.lineTo(waypoints[i].x, waypoints[i].y);
+    }
+    ctx.strokeStyle = ROUTE_COLOR;
+    ctx.lineWidth   = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = GLOW_COLOR;
+    ctx.shadowBlur  = 8;
+    ctx.stroke();
+    ctx.shadowBlur  = 0;
+    ctx.setLineDash([]);
+
+    // ── Draw directional arrows on each segment ──
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      drawArrow(ctx,
+        waypoints[i].x,   waypoints[i].y,
+        waypoints[i+1].x, waypoints[i+1].y,
+        ARROW_COLOR
+      );
+    }
+
+    // ── Compute dot position along path ──
+    let remaining = traveled % totalLen;
+    let dotX = waypoints[0].x, dotY = waypoints[0].y;
+    for (let i = 0; i < segLens.length; i++) {
+      if (remaining <= segLens[i]) {
+        const t = remaining / segLens[i];
+        dotX = waypoints[i].x + (waypoints[i+1].x - waypoints[i].x) * t;
+        dotY = waypoints[i].y + (waypoints[i+1].y - waypoints[i].y) * t;
+        break;
+      }
+      remaining -= segLens[i];
+    }
+
+    // ── Draw animated moving dot ──
+    ctx.beginPath();
+    ctx.arc(dotX, dotY, 7, 0, Math.PI * 2);
+    ctx.fillStyle = DOT_COLOR;
+    ctx.shadowColor = DOT_COLOR;
+    ctx.shadowBlur  = 18;
+    ctx.fill();
+    ctx.shadowBlur  = 0;
+    // inner white dot
+    ctx.beginPath();
+    ctx.arc(dotX, dotY, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+
+    // ── Entry marker (START) ──
+    const en = waypoints[0];
+    ctx.beginPath();
+    ctx.arc(en.x, en.y, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#f59e0b';
+    ctx.shadowColor = '#f59e0b';
+    ctx.shadowBlur  = 14;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 7px DM Sans';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('IN', en.x, en.y);
+
+    // ── Destination marker (END) ──
+    const dest = waypoints[waypoints.length - 1];
+    ctx.beginPath();
+    ctx.arc(dest.x, dest.y, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#4ade80';
+    ctx.shadowColor = '#4ade80';
+    ctx.shadowBlur  = 14;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 7px DM Sans';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('P', dest.x, dest.y);
+
+    traveled += SPEED;
+    navRaf = requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+
+// ── Update turn-by-turn instructions in nav panel ──
+function updateNavInstructions(sid) {
+  navInstructions = buildInstructions(sid);
+  navInstrIdx = 0;
+  renderNavStep();
+}
+
+function renderNavStep() {
+  const el = document.getElementById('nav-direction');
+  const counter = document.getElementById('nav-instr-counter');
+  if (!el) return;
+  // Animate fade
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(4px)';
+  setTimeout(() => {
+    el.textContent = navInstructions[navInstrIdx] || '';
+    el.style.transition = 'opacity 0.3s, transform 0.3s';
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  }, 150);
+  if (counter) {
+    counter.textContent = 'Step ' + (navInstrIdx + 1) + ' of ' + navInstructions.length;
+  }
+  // Dim "Next Step" button on last step
+  const nextBtn = document.querySelector('.btn-nav-next');
+  if (nextBtn) {
+    nextBtn.disabled = navInstrIdx >= navInstructions.length - 1;
+    nextBtn.style.opacity = nextBtn.disabled ? '0.4' : '1';
+  }
+}
+
+function nextNavStep() {
+  if (navInstrIdx < navInstructions.length - 1) {
+    navInstrIdx++;
+    renderNavStep();
+  }
+}
+
+// ── startNavigation: full entry point ──
+function startNavigation(sid) {
+  if (!sid) return;
+  closeReleaseModal();
+
+  // Highlight destination
+  document.querySelectorAll('.slot.nav-dest').forEach(el => el.classList.remove('nav-dest'));
+  const dest = document.getElementById('sl-' + sid);
+  if (dest) {
+    dest.classList.add('nav-dest');
+    dest.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // Fill nav panel info
+  document.getElementById('nav-slot-label').textContent  = sid;
+  document.getElementById('nav-zone').textContent        = getZone(sid);
+  document.getElementById('nav-walk-time').textContent   = getWalkTime(sid);
+
+  // Build & show turn-by-turn instructions
+  updateNavInstructions(sid);
+
+  // Animate progress bar
+  const fill = document.getElementById('nav-route-fill');
+  fill.style.width = '0%';
+  let w = 0;
+  const iv = setInterval(() => { w += 2; fill.style.width = w + '%'; if (w >= 100) clearInterval(iv); }, 20);
+
+  // Draw waypoint route on canvas
+  // Small delay so scroll completes first
+  setTimeout(() => drawNavRoute(sid), 300);
+
+  document.getElementById('nav-panel').classList.add('open');
+  showToast('🧭 Navigating to slot ' + sid);
+}
+
+function closeNavPanel() {
+  document.getElementById('nav-panel').classList.remove('open');
+  document.querySelectorAll('.slot.nav-dest').forEach(el => el.classList.remove('nav-dest'));
+  if (navRaf) { cancelAnimationFrame(navRaf); navRaf = null; }
+  const c = document.getElementById('nav-canvas');
+  if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  navInstructions = [];
+  navInstrIdx = 0;
+}
+
+// ════════════════ TOAST ════════════════
+let toastT;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3000);}
+
+// ════════════════ INIT ════════════════
+loadBookings();buildGrid();restoreSlotStates();updateStats();
+</script>
+</body>
+</html>
