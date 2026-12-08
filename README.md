@@ -1,8 +1,10 @@
 # SmartPark: College Campus Parking System
 
+### [▶ Live demo: open SmartPark in your browser](https://vishalgirase05.github.io/smartpark-campus-parking/)
+
 SmartPark is a browser-based smart parking simulation for our college campus. It shows the real campus layout with 91 parking slots, lets you book a slot, gives you a receipt, and draws an animated route from the entry gate to your slot.
 
-It is a single HTML file with no server or install. Open `index.html` in any browser to run it.
+It is a single HTML file with no server or install. Try the [live demo](https://vishalgirase05.github.io/smartpark-campus-parking/), or open `index.html` in any browser.
 
 
 
